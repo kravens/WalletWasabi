@@ -142,6 +142,7 @@ listcoins
 createwallet
 getwalletinfo
 setlabel
+setanonscoretarget
 getnewaddress
 getstatus
 gethistory

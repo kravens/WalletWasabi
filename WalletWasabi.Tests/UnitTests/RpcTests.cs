@@ -136,6 +136,20 @@ public class RpcTests
 		Assert.Throws<InvalidOperationException>(() => BuildTransaction(feeTarget: 1008));
 	}
 
+	[Theory]
+	[InlineData(1, false)]
+	[InlineData(2, true)]
+	[InlineData(300, true)]
+	[InlineData(301, false)]
+	public void SetAnonScoreTargetChecksTheLimits(int target, bool valid)
+	{
+		var service = new WasabiJsonRpcService(null!);
+
+		// Passing the limits means reaching the check for a selected wallet.
+		var exception = Assert.ThrowsAny<ArgumentException>(() => service.SetAnonScoreTarget(target));
+		Assert.Equal(valid, exception is ArgumentNullException);
+	}
+
 	[Fact]
 	public void SetLabelRequiresALabel()
 	{

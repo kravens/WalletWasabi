@@ -11,6 +11,7 @@ using WalletWasabi.Blockchain.Keys;
 using WalletWasabi.Blockchain.TransactionBuilding;
 using WalletWasabi.Blockchain.TransactionOutputs;
 using WalletWasabi.Blockchain.Transactions;
+using WalletWasabi.CoinJoinProfiles;
 using WalletWasabi.Extensions;
 using WalletWasabi.Helpers;
 using WalletWasabi.Models;
@@ -469,6 +470,20 @@ public class WasabiJsonRpcService : IJsonRpcService
 		AssertWalletIsLoaded();
 
 		activeWallet.ExcludeCoinFromCoinJoin(new OutPoint(transactionId, n), exclude);
+	}
+
+	[JsonRpcMethod("setanonscoretarget")]
+	public void SetAnonScoreTarget(int target)
+	{
+		// The same limits as in the wallet's coinjoin settings.
+		if (target is < PrivacyProfiles.AbsoluteMinAnonScoreTarget or > PrivacyProfiles.AbsoluteMaxAnonScoreTarget)
+		{
+			throw new ArgumentException($"{nameof(target)} must be between {PrivacyProfiles.AbsoluteMinAnonScoreTarget} and {PrivacyProfiles.AbsoluteMaxAnonScoreTarget}.");
+		}
+
+		var activeWallet = Guard.NotNull(nameof(ActiveWallet), ActiveWallet);
+		activeWallet.KeyManager.AnonScoreTarget = target;
+		activeWallet.KeyManager.ToFile();
 	}
 
 	[JsonRpcMethod("listkeys")]
